@@ -72,7 +72,7 @@ const userSchema = new mongoose.Schema(
     about: {
       type: String,
       default: "This is a default about of the user!",
-      maxLength: 200,
+      maxLength: 1000,
       trim: true,
     },
 
