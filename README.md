@@ -1,263 +1,251 @@
 # DevTinder Backend 🚀
 
-Backend API for **DevTinder**, a developer-focused platform inspired by Tinder. The application is being built as a MERN project where developers can create profiles, discover other developers, send connection requests, review requests, and view their connections.
+The backend API for **DevTinder**, a developer networking platform that allows developers to create profiles, discover other developers, send connection requests, review incoming requests, and view accepted connections.
 
-This repository focuses on the **Node.js + Express.js + MongoDB + Mongoose backend**. The backend phase now includes authentication, protected profile APIs, connection-request workflows, Mongoose relationships, and a developer feed with pagination.
+This repository contains the **Node.js + Express.js + MongoDB + Mongoose** backend of the DevTinder MERN application.
 
-> **Project status:** Backend foundation and core connection features implemented. The next phase is the **React frontend**, where these APIs will be connected to the user interface.
+## 🔗 Repositories
 
----
-
-## 🛠️ Tech Stack
-
-- **Node.js** — JavaScript runtime
-- **Express.js** — REST API framework
-- **MongoDB** — NoSQL database
-- **Mongoose** — MongoDB ODM
-- **JavaScript** — CommonJS backendS
-- **JWT (JSON Web Tokens)** — Authentication
-- **bcrypt** — Password hashing and password comparison
-- **cookie-parser** — Reading authentication cookies
-- **validator** — Email, password and URL validation
-- **Nodemon** — Development workflow
-- **Postman** — API testing
+- **Backend:** https://github.com/Madhan-011/devTinder-backend
+- **Frontend:** https://github.com/Madhan-011/devTinder-frontend
 
 ---
 
-## ✨ Features Implemented
+## ✨ Features
 
 ### 🔐 Authentication
 
 - User signup
 - User login
 - User logout
-- Password hashing with `bcrypt`
+- Password hashing with bcrypt
 - Password comparison during login
 - JWT generation
-- JWT-based protected routes
 - JWT stored in an HTTP cookie
-- Authentication middleware using `req.user`
+- Authentication middleware for protected routes
+- Authenticated user attached to `req.user`
 
 ### 👤 Profile Management
 
-- View authenticated user profile
+- View authenticated user's profile
 - Edit profile
-- Allowed-field validation for profile updates
+- Validate allowed profile fields
 - Change password after verifying the current password
 - Protected profile routes
 
-Allowed profile update fields currently include:
-
-```js
-["photoUrl", "about", "gender", "age", "skills"]
-```
-
-This prevents clients from directly changing restricted fields such as `_id`, `email`, or other internal data.
-
-### ✅ Validation
-
-The backend uses both request-level and Mongoose schema-level validation.
-
-- First and last name validation
-- Email validation
-- Strong password validation
-- Age range validation
-- Gender enum validation
-- Profile photo URL validation
-- Maximum number of skills
-- Unique email constraint
-- Automatic timestamps
-
-### 🤝 Connection Request System
-
-Users can interact with other developers through connection requests.
-
-Supported request statuses:
+Current profile-edit validation allows:
 
 ```text
-interested
+firstName
+lastName
+email
+photoUrl
+gender
+age
+about
+skills
+```
+
+> The frontend currently sends `firstName`, `lastName`, `photoUrl`, `age`, `gender`, and `about`.
+
+### 🤝 Connection Requests
+
+Developers can:
+
+- Send an `interested` request
+- Send an `ignored` request
+- Accept an incoming `interested` request
+- Reject an incoming `interested` request
+- Prevent duplicate requests between two users
+- Prevent a user from sending a request to themselves
+
+Connection request statuses:
+
+```text
 ignored
+interested
 accepted
 rejected
 ```
 
-Implemented functionality:
+### 🔗 Connections
 
-- Send an `interested` request
-- Send an `ignored` request
-- Accept an incoming request
-- Reject an incoming request
-- Prevent duplicate requests in either direction
-- Prevent a user from sending a request to themselves
-- Protect request APIs with authentication middleware
-
-### 🔗 Mongoose References & Population
-
-Connection requests store references to users instead of duplicating complete user documents.
-
-```js
-fromUserId: {
-  type: mongoose.Schema.Types.ObjectId,
-  ref: "User"
-}
-```
-
-When data is retrieved, Mongoose `populate()` is used to fetch the related user information.
-
-```js
-.populate("fromUserId", USER_SAFE_DATA)
-```
-
-This keeps the connection-request document small while allowing the API to return the required developer profile data.
-
-### 👥 Connections API
-
-- Fetch incoming pending connection requests
 - Fetch accepted connections
-- Return populated developer profile information
-- Restrict returned user fields through a safe-field projection
+- Populate user references with Mongoose
+- Return only selected safe user fields
 
 ### 📰 Developer Feed
 
-The feed API returns developer profiles that are relevant to the logged-in user.
+The feed API:
 
-The feed excludes:
+- Requires authentication
+- Excludes the logged-in user
+- Excludes users who already have a connection-request relationship with the logged-in user
+- Supports `page`
+- Supports `limit`
+- Caps `limit` at 50
+- Returns selected safe profile fields
 
-- The logged-in user
-- Users who already have a connection request relationship with the logged-in user
+---
 
-Pagination is implemented with:
+## 🛠️ Tech Stack
 
-- `page`
-- `limit`
-- `skip`
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JavaScript
+- CommonJS
+- JSON Web Token (`jsonwebtoken`)
+- bcrypt
+- cookie-parser
+- CORS
+- validator
+- Nodemon for development
 
-The API also caps the requested page size to **50** items.
+---
+
+## 📦 Dependencies
+
+The current `package.json` contains:
+
+```text
+bcrypt
+cookie-parser
+cors
+express
+jsonwebtoken
+mongoose
+validator
+```
+
+Development uses:
+
+```text
+nodemon
+```
 
 ---
 
 ## 🏗️ Project Structure
 
 ```text
- devTinder-backend/
- ├── src/
- │   ├── config/
- │   │   └── database.js
- │   │
- │   ├── middlewares/
- │   │   └── auth.js
- │   │
- │   ├── models/
- │   │   ├── user.js
- │   │   └── connctionRequest.js
- │   │
- │   ├── routers/
- │   │   ├── auth.js
- │   │   ├── profile.js
- │   │   ├── request.js
- │   │   └── user.js
- │   │
- │   ├── utils/
- │   │   └── validation.js
- │   │
- │   └── app.js
- │
- ├── apiList.md
- ├── .gitignore
- ├── package.json
- ├── package-lock.json
- └── README.md
+devTinder-backend/
+│
+├── src/
+│   ├── config/
+│   │   └── database.js
+│   │
+│   ├── middlewares/
+│   │   └── auth.js
+│   │
+│   ├── models/
+│   │   ├── user.js
+│   │   └── connctionRequest.js
+│   │
+│   ├── routers/
+│   │   ├── auth.js
+│   │   ├── profile.js
+│   │   ├── request.js
+│   │   └── user.js
+│   │
+│   ├── utils/
+│   │   └── validation.js
+│   │
+│   └── app.js
+│
+├── apiList.md
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+> The connection-request model file is currently named `connctionRequest.js` in the repository.
+
+---
+
+## 🧭 Application Architecture
+
+```text
+Client
+(Postman / React Frontend)
+          │
+          ▼
+   Express Server
+          │
+     ┌────┴────┐
+     ▼         ▼
+  Routers   Middleware
+     │         │
+     └────┬────┘
+          ▼
+     Route Logic
+          │
+          ▼
+   Mongoose Models
+          │
+          ▼
+       MongoDB
 ```
 
 ---
 
-## 🔄 Backend Architecture / Request Flow
+## 🔐 Authentication Flow
 
 ```text
-Client (Postman / React Frontend)
-                │
-                ▼
-          Express Server
-                │
-        ┌───────┴────────┐
-        ▼                ▼
-     Routers         Middleware
-        │                │
-        └───────┬────────┘
-                ▼
-          Business Logic
-                │
-                ▼
-          Mongoose Models
-                │
-                ▼
-             MongoDB
-```
-
-For protected routes:
-
-```text
-Login
-  ↓
-Verify email + password
-  ↓
+Signup / Login
+      ↓
+Validate Credentials
+      ↓
+Hash / Compare Password
+      ↓
 Generate JWT
-  ↓
-Store JWT in cookie
-  ↓
-Protected request
-  ↓
-userAuth middleware
-  ↓
+      ↓
+Store JWT in "token" Cookie
+      ↓
+Authenticated Request
+      ↓
+userAuth Middleware
+      ↓
+Read Token from Cookie
+      ↓
 Verify JWT
-  ↓
-Find user in MongoDB
-  ↓
+      ↓
+Find User by _id
+      ↓
 req.user
-  ↓
-Protected route handler
+      ↓
+Protected Route
 ```
 
----
+The authentication middleware reads the JWT from:
 
-## 🔐 Authentication Middleware
-
-The `userAuth` middleware is responsible for protecting private routes.
-
-It:
-
-1. Reads the JWT from the `token` cookie.
-2. Verifies the JWT.
-3. Extracts the user ID.
-4. Finds the user in MongoDB.
-5. Attaches the user document to `req.user`.
-6. Calls `next()` to continue to the route handler.
-
-Example:
-
-```js
-profileRouter.get("/profile/view", userAuth, async (req, res) => {
-  const user = req.user;
-  res.send(user);
-});
+```text
+req.cookies.token
 ```
+
+If no token is present, the current middleware returns:
+
+```text
+401 Please Login!
+```
+
+JWT verification errors are currently caught by the middleware's general error handler.
 
 ---
 
 ## 🔑 Password Security
-
-Passwords are never intended to be stored as plain text.
 
 ### Signup
 
 ```text
 Plain Password
       ↓
- bcrypt.hash()
+bcrypt.hash(password, 10)
       ↓
 Password Hash
       ↓
- MongoDB
+MongoDB
 ```
 
 ### Login / Password Change
@@ -265,7 +253,7 @@ Password Hash
 ```text
 Entered Password
       ↓
- bcrypt.compare()
+bcrypt.compare()
       ↓
 Stored Password Hash
       ↓
@@ -278,19 +266,24 @@ Valid / Invalid
 
 ### User Model
 
-| Field | Type | Validation / Purpose |
+| Field | Type | Current Validation / Purpose |
 |---|---|---|
 | `firstName` | String | Required, trimmed, 4–50 characters |
 | `lastName` | String | Trimmed, max 50 characters |
 | `email` | String | Required, unique, lowercase, valid email |
-| `password` | String | Required, strong password validation |
+| `password` | String | Required, strong-password validation |
 | `age` | Number | 18–100 |
 | `gender` | String | `male`, `female`, `others` |
-| `photoUrl` | String | Valid URL, default profile image |
-| `about` | String | Max 200 characters |
-| `skills` | Array | Maximum 10 skills |
-| `createdAt` | Date | Mongoose timestamp |
-| `updatedAt` | Date | Mongoose timestamp |
+| `photoUrl` | String | URL validation, default profile image |
+| `about` | String | Default text, max 1000 characters |
+| `skills` | Array of strings | Maximum 10 skills |
+| `createdAt` | Date | Mongoose timestamps |
+| `updatedAt` | Date | Mongoose timestamps |
+
+The `User` model also defines instance methods for:
+
+- Generating JWTs
+- Validating a user's password
 
 ### Connection Request Model
 
@@ -304,88 +297,204 @@ ConnectionRequest
 └── updatedAt
 ```
 
-The model also contains a compound index on:
+The `fromUserId` and `toUserId` fields use Mongoose `ref: "User"`.
+
+The schema also has a compound index:
 
 ```js
 { fromUserId: 1, toUserId: 1 }
 ```
 
-A Mongoose `pre("save")` hook prevents a user from creating a connection request to their own account.
+A `pre("save")` hook prevents a user from creating a connection request to their own account.
 
 ---
 
 ## 🔗 API Endpoints
 
+All endpoints below are currently mounted at the root of the Express application.
+
 ### Authentication
 
-| Method | Endpoint | Description | Auth |
+| Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/signup` | Create a new user | ❌ |
-| `POST` | `/login` | Login and issue JWT cookie | ❌ |
-| `POST` | `/logout` | Clear authentication cookie | ❌ |
+| `POST` | `/signup` | ❌ | Create a new user and issue a JWT cookie |
+| `POST` | `/login` | ❌ | Validate credentials and issue a JWT cookie |
+| `POST` | `/logout` | ❌ | Clear the authentication cookie |
 
 ### Profile
 
-| Method | Endpoint | Description | Auth |
+| Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/profile/view` | View logged-in user's profile | ✅ |
-| `PATCH` | `/profile/edit` | Update allowed profile fields | ✅ |
-| `PATCH` | `/profile/password` | Change password | ✅ |
+| `GET` | `/profile/view` | ✅ | Return the authenticated user |
+| `PATCH` | `/profile/edit` | ✅ | Update allowed profile fields |
+| `PATCH` | `/profile/password` | ✅ | Change password after validating current password |
 
 ### Connection Requests
 
-| Method | Endpoint | Description | Auth |
+| Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/request/send/:status/:toUserId` | Send `interested` or `ignored` request | ✅ |
-| `POST` | `/request/review/:status/:requestId` | Accept or reject an incoming request | ✅ |
+| `POST` | `/request/send/:status/:toUserId` | ✅ | Send `interested` or `ignored` request |
+| `POST` | `/request/review/:status/:requestId` | ✅ | Accept or reject an incoming request |
 
-Example statuses:
+Valid send statuses:
 
 ```text
-/request/send/interested/:toUserId
-/request/send/ignored/:toUserId
-
-/request/review/accepted/:requestId
-/request/review/rejected/:requestId
+interested
+ignored
 ```
 
-### User / Connection APIs
+Examples:
 
-| Method | Endpoint | Description | Auth |
+```text
+POST /request/send/interested/:toUserId
+POST /request/send/ignored/:toUserId
+```
+
+Valid review statuses:
+
+```text
+accepted
+rejected
+```
+
+Examples:
+
+```text
+POST /request/review/accepted/:requestId
+POST /request/review/rejected/:requestId
+```
+
+### User / Connection / Feed
+
+| Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/user/requests/received` | Fetch pending incoming requests | ✅ |
-| `GET` | `/user/connections` | Fetch accepted connections | ✅ |
-| `GET` | `/feed?page=1&limit=10` | Fetch developer feed | ✅ |
+| `GET` | `/user/requests/received` | ✅ | Fetch incoming `interested` requests |
+| `GET` | `/user/connections` | ✅ | Fetch accepted connections |
+| `GET` | `/feed` | ✅ | Fetch developers for the feed |
+
+Feed query parameters:
+
+```text
+/feed?page=1&limit=10
+```
+
+Current feed behavior:
+
+```text
+page  → defaults to 1
+limit → defaults to 10
+limit → maximum 50
+skip  → (page - 1) * limit
+```
 
 ---
 
-## 🧪 Example API Flow
+## 🛡️ Safe User Data
 
-A typical authenticated flow looks like this:
+The user and connection APIs use the following safe-field projection when returning other developers:
 
 ```text
-Signup
-  ↓
-Login
-  ↓
-JWT Cookie
-  ↓
-View / Edit Profile
-  ↓
-Discover Developers
-  ↓
-Send Interested / Ignored Request
-  ↓
-Receive Request
-  ↓
-Accept / Reject Request
-  ↓
-View Connections
+firstName
+lastName
+photoUrl
+age
+gender
+about
+skills
+```
+
+Sensitive fields such as the password are not included in these projections.
+
+---
+
+## 📰 Feed Logic
+
+The feed first finds connection-request relationships involving the logged-in user.
+
+Those users are collected and excluded from the feed.
+
+The logged-in user is also excluded.
+
+```text
+Logged-in User
+      │
+      ├── Exclude self
+      │
+      ├── Find existing connection relationships
+      │
+      ├── Exclude related users
+      │
+      ▼
+Remaining Developer Profiles
+      │
+      ▼
+Pagination
+      │
+      ▼
+Safe User Fields
+      │
+      ▼
+Feed Response
 ```
 
 ---
 
-## 📦 Installation
+## 🔄 Connection Request Flow
+
+```text
+Developer A
+    │
+    │ interested / ignored
+    ▼
+Developer B
+    │
+    │ receives "interested" request
+    ▼
+Requests Page
+    │
+    ├── Accept
+    │
+    └── Reject
+```
+
+When an incoming request is accepted, its status becomes:
+
+```text
+accepted
+```
+
+Accepted requests are then used by the connections API to determine connected developers.
+
+---
+
+## 📡 Frontend Integration
+
+The React frontend communicates with this backend using Axios.
+
+Frontend repository:
+
+https://github.com/Madhan-011/devTinder-frontend
+
+The frontend currently uses:
+
+```text
+http://localhost:7777
+```
+
+as its backend base URL and sends authenticated requests with credentials so the JWT cookie can be included.
+
+---
+
+## ⚙️ Getting Started
+
+### Prerequisites
+
+Install:
+
+- Node.js
+- npm
+- Git
+- MongoDB or MongoDB Atlas
 
 ### 1. Clone the repository
 
@@ -402,11 +511,21 @@ npm install
 
 ### 3. Configure MongoDB
 
-The project connects to MongoDB through `src/config/database.js`.
+The current database connection is configured in:
 
-Before running the application, configure a valid MongoDB connection string there, or move the connection string into an environment variable such as `MONGODB_URI`.
+```text
+src/config/database.js
+```
 
-> Never commit MongoDB credentials, JWT secrets, or other sensitive values to GitHub.
+The repository currently calls:
+
+```js
+mongoose.connect("...")
+```
+
+Replace the connection value with your own MongoDB connection string before running the server.
+
+> Do not commit your real MongoDB credentials to GitHub.
 
 ### 4. Start the development server
 
@@ -414,13 +533,13 @@ Before running the application, configure a valid MongoDB connection string ther
 npm run dev
 ```
 
-### 5. Start the server normally
+### 5. Start normally
 
 ```bash
 npm start
 ```
 
-The project is configured to run on:
+The server listens on:
 
 ```text
 http://localhost:7777
@@ -428,89 +547,162 @@ http://localhost:7777
 
 ---
 
-## 🧪 API Testing with Postman
+## 🌐 CORS Configuration
 
-The backend APIs have been tested using Postman.
-
-A useful collection flow is:
+The current Express configuration allows the frontend origin:
 
 ```text
-Signup
-Login
-Profile View
-Profile Edit
-Send Connection Request
-Review Connection Request
-Received Requests
-Connections
-Feed
-Logout
+http://localhost:5173
 ```
 
-For protected requests, make sure the login request has established the authentication cookie and that Postman sends that cookie with subsequent requests.
+and enables credentials:
+
+```js
+cors({
+  origin: "http://localhost:5173",
+  credentials: true,
+})
+```
+
+This is currently configured for local frontend/backend development.
 
 ---
 
-## 📚 What I Learned from This Project
+## 🧪 API Testing
 
-Building DevTinder is helping me understand backend development beyond individual APIs and CRUD operations.
+The backend APIs can be tested with Postman.
 
-Key concepts practiced:
+A typical flow is:
 
-- Node.js and Express.js
+```text
+1. Signup
+2. Login
+3. Profile View
+4. Profile Edit
+5. Password Change
+6. Feed
+7. Send Connection Request
+8. Received Requests
+9. Accept / Reject Request
+10. Connections
+11. Logout
+```
+
+For protected requests, the authentication cookie created during login must be sent with subsequent requests.
+
+---
+
+## 📜 Available Scripts
+
+### Development
+
+```bash
+npm run dev
+```
+
+Runs:
+
+```text
+nodemon src/app.js
+```
+
+### Production / Normal Start
+
+```bash
+npm start
+```
+
+Runs:
+
+```text
+node src/app.js
+```
+
+---
+
+## 🧩 Backend Concepts Used
+
+This project currently demonstrates:
+
+- Node.js
+- Express.js
+- Express Router
+- Middleware
 - REST API design
-- Express routers and middleware
-- Authentication and authorization
-- JWT and cookies
-- Password hashing with bcrypt
-- API-level validation
-- Mongoose schema validation
-- MongoDB relationships using `ObjectId`
-- Mongoose `ref` and `populate()`
+- MongoDB
+- Mongoose schemas and models
+- Mongoose validation
 - Mongoose instance methods
 - Mongoose middleware
-- MongoDB indexes and compound indexes
-- Query filtering with `$or`, `$and`, `$ne`, and `$nin`
-- Pagination using `skip()` and `limit()`
-- Protected APIs
-- Safe-field selection when returning user data
-- Backend project organization
+- `ref`
+- `populate()`
+- ObjectId relationships
+- Compound indexes
+- JWT authentication
+- Cookie-based authentication
+- bcrypt password hashing
+- Password comparison
+- Request validation
+- Protected routes
+- Safe-field projections
+- `$or`
+- `$and`
+- `$ne`
+- `$nin`
+- Pagination with `skip()` and `limit()`
 
 ---
 
-## 🚧 Next Phase — React Frontend
+## 🚧 Current Development Status
 
-The backend now provides the core APIs needed to build the user-facing application.
+### Implemented
 
-The next phase is to build the **DevTinder frontend with React** and connect it to these APIs.
-
-Planned frontend work includes:
-
-- Signup and login UI
-- Authentication state handling
+- Express server setup
+- MongoDB/Mongoose connection
+- User schema and validation
+- Signup
+- Login
+- Logout
+- JWT authentication
+- Cookie-based authentication
+- Authentication middleware
+- Profile view
+- Profile edit
+- Password change
+- Connection request creation
+- Duplicate connection-request prevention
+- Self-request prevention
+- Request review
+- Accepted connections
+- Received requests
 - Developer feed
-- Developer profile cards
-- Interested / Ignore actions
-- Received connection requests
-- Accept / Reject actions
-- Connections page
-- Profile editing
-- Password change flow
-- Responsive UI
+- Feed pagination
+- Mongoose `ref` and `populate()`
+- Safe user-field selection
+- Compound indexing
 
-The goal is to move from testing the backend through Postman to using the same APIs through a complete React application.
+### Possible Future Improvements
 
----
-
-## 🔮 Future Backend Improvements
+These are not currently implemented:
 
 - Centralized error-handling middleware
-- Move all secrets to environment variables
-- Stronger cookie security configuration for production
-- API documentation
+- Moving database credentials to environment variables
+- Moving JWT secret to an environment variable
+- Production cookie security configuration
 - Automated API tests
-- Backend deployment
-- Additional discovery and filtering features
+- Backend deployment configuration
+- Additional developer search/filtering
+- More comprehensive API documentation
+
+---
+
+## 📄 API Reference
+
+An additional API list is maintained in:
+
+```text
+apiList.md
+```
 
 ---
 
@@ -518,10 +710,11 @@ The goal is to move from testing the backend through Postman to using the same A
 
 **Madhan K**
 
-GitHub: [Madhan-011](https://github.com/Madhan-011)
-
-DevTinder Backend: [github.com/Madhan-011/devTinder-backend](https://github.com/Madhan-011/devTinder-backend)
+- GitHub: https://github.com/Madhan-011
+- LinkedIn: https://linkedin.com/in/madhan-dev
 
 ---
 
-⭐ This project is being built incrementally as part of my journey toward becoming a **Full Stack Developer**.
+## 📄 License
+
+This project is intended for learning and development purposes.
