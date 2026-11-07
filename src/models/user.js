@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const validator = require("validator");
 const jwt = require("jsonwebtoken");
-const bcrypt = require("bcrypt")
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
   {
@@ -93,11 +93,9 @@ const userSchema = new mongoose.Schema(
 userSchema.methods.getJWT = async function () {
   const user = this;
 
-  const token = jwt.sign(
-    { _id: user._id },
-    "dev@TINDER123",
-    { expiresIn: "7d" },
-  ); //1st parameter is some data to hide and 2nd is secret/private key
+  const token = jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  }); //1st parameter is some data to hide and 2nd is secret/private key
 
   return token;
 };
@@ -112,7 +110,6 @@ userSchema.methods.validatePassword = async function (passwordInputByUser) {
   );
 
   return isPasswordValid;
-
 };
 const User = mongoose.model("User", userSchema);
 
