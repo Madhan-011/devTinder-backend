@@ -8,7 +8,7 @@ const userAuth = async (req, res, next) => {
       return res.status(401).send("Please Login!")
     }
 
-    const decodedData = jwt.verify(token, "dev@TINDER123");
+    const decodedData = jwt.verify(token, process.env.JWT_SECRET);
 
     const { _id } = decodedData;
     const user = await User.findById(_id);
