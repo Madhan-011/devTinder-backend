@@ -1,65 +1,66 @@
-const socket = require("socket.io");
-const crypto = require("crypto");
-const { Chat } = require("../models/chat");
-const ConnectionRequest = require("../models/connctionRequest");
+const { Server } = require("socket.io");
+const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 
-const getSecretRoomId = (userId, targetUserId) => {
-  return crypto
-    .createHash("sha256")
-    .update([userId, targetUserId].sort().join("$"))
-    .digest("hex");
+const getTokenFromCookie = (cookieHeader) => {
+  if (!cookieHeader) return null;
+
+  const tokenCookie = cookieHeader
+    .split(";")
+    .map((cookie) => cookie.trim())
+    .find((cookie) => cookie.startsWith("token="));
+
+  if (!tokenCookie) return null;
+
+  return decodeURIComponent(tokenCookie.substring("token=".length));
 };
 
 const initializeSocket = (server) => {
-  const io = socket(server, {
+  const io = new Server(server, {
     cors: {
-      origin: "http://localhost:5173",
+      origin: process.env.CLIENT_URL || "http://localhost:5173",
+      credentials: true,
     },
   });
 
-  io.on("connection", (socket) => {
-    socket.on("joinChat", ({ firstName, userId, targetUserId }) => {
-      const roomId = getSecretRoomId(userId, targetUserId);
-      console.log(firstName + " joined Room : " + roomId);
-      socket.join(roomId);
-    });
+  // Authenticate every socket connection.
+  io.use(async (socket, next) => {
+    try {
+      const cookieHeader = socket.handshake.headers.cookie;
+      const token = getTokenFromCookie(cookieHeader);
 
-    socket.on(
-      "sendMessage",
-      async ({ firstName, lastName, userId, targetUserId, text }) => {
-        // Save messages to the database
-        try {
-          const roomId = getSecretRoomId(userId, targetUserId);
-          console.log(firstName + " " + text);
+      if (!token) {
+        return next(new Error("Unauthorized"));
+      }
 
-          // TODO: Check if userId & targetUserId are friends
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-          let chat = await Chat.findOne({
-            participants: { $all: [userId, targetUserId] },
-          });
+      const user = await User.findById(decoded._id).select("_id");
 
-          if (!chat) {
-            chat = new Chat({
-              participants: [userId, targetUserId],
-              messages: [],
-            });
-          }
+      if (!user) {
+        return next(new Error("Unauthorized"));
+      }
 
-          chat.messages.push({
-            senderId: userId,
-            text,
-          });
+      socket.userId = user._id.toString();
 
-          await chat.save();
-          io.to(roomId).emit("messageReceived", { firstName, lastName, text });
-        } catch (err) {
-          console.log(err);
-        }
-      },
-    );
-
-    socket.on("disconnect", () => {});
+      next();
+    } catch (err) {
+      next(new Error("Unauthorized"));
+    }
   });
+
+  io.on("connection", (socket) => {
+    // Each authenticated user joins only their own private room.
+    socket.join(`user:${socket.userId}`);
+
+    console.log("User connected to chat:", socket.userId);
+
+    socket.on("disconnect", () => {
+      console.log("User disconnected from chat:", socket.userId);
+    });
+  });
+
+  return io;
 };
 
 module.exports = initializeSocket;

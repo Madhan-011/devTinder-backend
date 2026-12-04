@@ -36,9 +36,9 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
+
       validate(value) {
         if (!validator.isStrongPassword(value)) {
-          // db level validation using validator library
           throw new Error("Enter a Strong Password: " + value);
         }
       },
@@ -78,11 +78,17 @@ const userSchema = new mongoose.Schema(
 
     skills: {
       type: [String],
+
       validate(value) {
         if (value.length > 10) {
           throw new Error("User cannot have more than 10 skills");
         }
       },
+    },
+
+    lastSeen: {
+      type: Date,
+      default: null,
     },
   },
   {
@@ -95,7 +101,7 @@ userSchema.methods.getJWT = async function () {
 
   const token = jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
     expiresIn: "7d",
-  }); //1st parameter is some data to hide and 2nd is secret/private key
+  });
 
   return token;
 };
@@ -111,6 +117,7 @@ userSchema.methods.validatePassword = async function (passwordInputByUser) {
 
   return isPasswordValid;
 };
+
 const User = mongoose.model("User", userSchema);
 
 module.exports = User;
